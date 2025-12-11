@@ -1,0 +1,88 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: CH03PE02 test
+      id: ch03pe02-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH03PE02 test
+        setup-command: g++ CH03PE02.cpp -o test
+        command: "./test"
+        input: |-
+          3.5
+          1.5
+        expected-output: |-
+          Volume of the cylinder = 24.74
+          Surface area: 47.12
+        comparison-method: contains
+        timeout: 10
+        max-score: 2
+    - name: CH03PE04 test
+      id: ch03pe04-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH03PE04 test
+        setup-command: g++ CH03PE04.cpp -o test
+        command: "./test"
+        input: |-
+          50
+          44.99
+          5000
+        expected-output: |-
+          The cost of the fertilizer per pound is: $0.90
+          The cost of fertilizing per square foot is: $0.01
+        comparison-method: contains
+        timeout: 10
+        max-score: 2
+    - name: CH03PE06 test
+      id: ch03pe06-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH03PE06 test
+        setup-command: g++ CH03PE06 -o test
+        command: "./test"
+        input: |-
+          425.50
+          1.216
+        expected-output: 'The volume of the object is: 349.92'
+        comparison-method: contains
+        timeout: 10
+        max-score: 2
+    - name: CH03PE08 test
+      id: ch03pe08-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH03PE08 test
+        setup-command: g++ CH03PE08.cpp -o test
+        command: "./test"
+        input: |-
+          400
+          2.5
+          1
+        expected-output: |-
+          The number of trees that can be planted: 66
+          Total area occupied by the trees: 1295.91
+        comparison-method: contains
+        timeout: 10
+        max-score: 2
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        CH03PE02-TEST_RESULTS: "${{steps.ch03pe02-test.outputs.result}}"
+        CH03PE04-TEST_RESULTS: "${{steps.ch03pe04-test.outputs.result}}"
+        CH03PE06-TEST_RESULTS: "${{steps.ch03pe06-test.outputs.result}}"
+        CH03PE08-TEST_RESULTS: "${{steps.ch03pe08-test.outputs.result}}"
+      with:
+        runners: ch03pe02-test,ch03pe04-test,ch03pe06-test,ch03pe08-test
